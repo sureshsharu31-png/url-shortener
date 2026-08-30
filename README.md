@@ -25,12 +25,10 @@ A simple URL shortener built with Next.js and PostgreSQL (Neon).
 
 npm install
 3. Create .env.local:
-
-
 DATABASE_URL=your_neon_connection_string
+
+
 4. Create the database table (run in Neon SQL Editor):
-
-
 CREATE TABLE urls (
   id SERIAL PRIMARY KEY,
   original_url TEXT NOT NULL,
@@ -38,8 +36,10 @@ CREATE TABLE urls (
   clicks INTEGER DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+
 5. Run the dev server:
-
-
 npm run dev
+
+
 6. Open http://localhost:3000
