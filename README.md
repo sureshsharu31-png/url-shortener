@@ -16,4 +16,30 @@ A simple URL shortener built with Next.js and PostgreSQL (Neon).
 - **Frontend:** Next.js (React)
 - **Database:** PostgreSQL (Neon)
 - **Styling:** Inline CSS
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/url-shortener.git
+   cd url-shortener
+2. Install dependencies:
 
+
+npm install
+3. Create .env.local:
+
+
+DATABASE_URL=your_neon_connection_string
+4. Create the database table (run in Neon SQL Editor):
+
+
+CREATE TABLE urls (
+  id SERIAL PRIMARY KEY,
+  original_url TEXT NOT NULL,
+  short_code TEXT UNIQUE NOT NULL,
+  clicks INTEGER DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+5. Run the dev server:
+
+
+npm run dev
+6. Open http://localhost:3000
