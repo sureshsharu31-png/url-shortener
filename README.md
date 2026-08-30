@@ -43,3 +43,15 @@ npm run dev
 
 
 6. Open http://localhost:3000
+License
+MIT
+
+
+
+### Then run:
+```bash
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/sureshsharu31/url-shortener.git
+git branch -M main
+git push -u origin main
