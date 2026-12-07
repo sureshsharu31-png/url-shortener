@@ -1,59 +1,67 @@
-
 # URL Shortener
 
-A simple URL shortener built with Next.js and PostgreSQL (Neon).
+Turns long links into short ones, with optional custom slugs and click counts.
+Built with Next.js (App Router), TypeScript and PostgreSQL on Neon.
+
+## Problem
+Long URLs are awkward to share, and a plain link tells you nothing about whether it was opened.
 
 ## Features
+- Random 6-character codes or custom slugs (3-32 characters)
+- Server-side URL and slug validation (only `http` and `https`)
+- QR code for each new link, with PNG download
+- Dark and light theme, remembered in the browser
+- Redirects that count each visit in a single SQL statement
+- Password-protected dashboard to view, copy and delete links
 
--  Shorten any URL with one click
--  Custom slugs - choose your own short code
--  Dashboard with click statistics
--  Copy short URLs to clipboard
--  Delete URLs you don't need
--  Slug validation (letters, numbers, hyphens, underscores only)
+## Tech stack
+Next.js, React, TypeScript, PostgreSQL (Neon serverless driver), nanoid, qrcode, Node test runner
 
-## Tech Stack
+## Architecture
+```text
+Browser ── form ──> Server Action (validate) ──> Postgres
+Browser ── /abc ──> app/[shortcode]/route.ts ──> UPDATE ... RETURNING ──> redirect
+Admin ── /dashboard ──> proxy.ts (Basic auth) ──> Server Actions (check again)
+```
 
-- **Frontend:** Next.js (React)
-- **Database:** PostgreSQL (Neon)
-- **Styling:** Inline CSS
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/url-shortener.git
-   cd url-shortener
-2. Install dependencies:
-npm install
+| Path | Purpose |
+|---|---|
+| `app/actions/` | Create, list and delete links |
+| `app/[shortcode]/route.ts` | Redirect handler |
+| `lib/` | Database client, validation, admin check |
+| `db/schema.sql` | Table definition |
 
+## Run locally
+Requires Node.js 22.18 or newer and a Neon database.
 
-3. Create .env.local:
-DATABASE_URL=your_neon_connection_string
-
-
-4. Create the database table (run in Neon SQL Editor):
-CREATE TABLE urls (
-  id SERIAL PRIMARY KEY,
-  original_url TEXT NOT NULL,
-  short_code TEXT UNIQUE NOT NULL,
-  clicks INTEGER DEFAULT 0,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
-
-5. Run the dev server:
-npm run dev
-
-
-6. Open http://localhost:3000
-License
-MIT
-
-
-
-### Then run:
 ```bash
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/sureshsharu31/url-shortener.git
-git branch -M main
-git push -u origin main
->>>>>>> a55851072d8a20d77253b7e2f9234593dae27b51
+git clone https://github.com/sureshsharu31-png/url-shortener.git
+cd url-shortener
+npm install
+cp .env.example .env.local   # then fill in both values
+```
+Run `db/schema.sql` in the Neon SQL Editor, then:
+```bash
+npm run dev    # http://localhost:3000
+npm test
+```
+
+## Environment variables
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | Neon connection string |
+| `ADMIN_PASSWORD` | Dashboard password (username `admin`). The dashboard stays locked if unset |
+
+## HTTP endpoint
+`GET /{code}` redirects to the original URL, or returns `404` with `{"error": "Short URL not found"}`.
+
+## Screenshots
+To be added.
+
+## Live demo
+To be added.
+
+## Known limitations and next steps
+- No rate limiting on link creation
+- Single admin account; links are not owned by individual users
+- Dashboard shows the 100 newest links
